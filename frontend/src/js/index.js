@@ -87,6 +87,7 @@ function showPopup(map, latlng, loc) {
         <p class="location">${loc.location}</p>
         <p class="link"><a href="#">길찾기</a></p>
     </div>`
+    
     mapContainer.appendChild(popup)
     
     // (C) 팝업창 location
@@ -111,4 +112,31 @@ function showPopup(map, latlng, loc) {
 
     // (E) 닫기 버튼
     popup.querySelector('.close').onclick = () => popup.remove()
+
+    // (F) 길찾기 링크 클릭 시 동작
+  const linkEl = popup.querySelector('.link a');
+  linkEl.addEventListener('click', async e => {
+    e.preventDefault();
+    try {
+      // 현재 위치 얻기 (권한 요청)
+      const { coords: { latitude, longitude } } =
+        await getCurrentPosition({ enableHighAccuracy: true, timeout: 5000 });
+
+      // 목적지 좌표 & 이름
+      const destLat = loc.lat;
+      const destLng = loc.lng;
+      const destName = encodeURIComponent(loc.name);
+
+      // URL 생성: 출발지 위도/경도, 목적지 위도/경도, 메뉴=route
+      const url = `https://map.naver.com/index.nhn?` +
+        `slng=${longitude}&slat=${latitude}&stext=내%20위치` +
+        `&elng=${destLng}&elat=${destLat}&etext=${destName}` +
+        `&menu=route`;
+
+      // 새 탭으로 열기
+      window.open(url, '_blank');
+    } catch (err) {
+      alert('현재 위치 정보를 가져올 수 없습니다.\n' + err.message);
+    }
+  });
 }
