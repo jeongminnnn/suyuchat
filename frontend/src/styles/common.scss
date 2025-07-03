@@ -1,0 +1,32 @@
+@import "./reset.css";
+
+// VAR
+$color-primary:         #0D3B66; // 메인 컬러 
+$color-sub:             #F4D35E; // 서브 포인트 컬러
+$color-background:      #FFFFFF; // 배경, 카드
+$color-sub-background:  #F0F4F8; // 보조 배경
+$color-accent:          #EE964B; // 주목해야 할 버튼·알림
+$color-footer:          rgba(13, 59, 102, 0.85);
+
+
+@mixin hide-scrollbar {
+    &::-webkit-scrollbar {
+        display: none; // 크롬, 사파리, 오페라 등 WebKit 엔진
+    }
+    -ms-overflow-style: none; // IE 10+
+    scrollbar-width: none; // 파이어폭스
+}
+
+
+// 미디어쿼리
+@mixin mobile{
+    @media (max-width: 767px){ 
+        @content;
+    }
+}
+
+@mixin tablet{
+    @media (min-width: 768px) and (max-width: 1023px){
+        @content;
+    }
+}

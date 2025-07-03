@@ -1,0 +1,142 @@
+@import "./common";
+
+body {
+    height: calc(80px + 100vh);
+}
+
+main {
+    position: relative;
+    height: 100vh;
+    @include hide-scrollbar;
+    #map {
+        width: 100%;
+        height: 100vh;
+        overflow: hidden;
+        position: relative; // 팝업창
+    }
+    .sidebar {
+        position: absolute;
+        top: 5%;
+        right: 5%;
+        z-index: 1;
+        width: 300px;
+        padding: 1.5em;
+        border-radius: 10px;
+        max-height: 80vh;
+        overflow: auto;
+        background-color: rgba(255, 255, 255, 0.90);
+        color: #333333;
+        li {
+            display: flex;
+            gap: 1em;
+            padding: .8em;
+            border-bottom: 1px solid #efefef;
+            img {
+                height: 40px;
+                padding-top: .5em;
+            }
+            div {
+                flex-grow: 1;
+            }
+            p {
+                font-size: .8em;
+                &.link {
+                    padding-top: .5em;
+                    a {
+                        display: block;
+                        padding: .8em 1em;
+                        text-align: center;
+                        border-radius: 10px;
+                        background-color: $color-accent;
+                        color: #eee !important;
+                        transition: .3s;
+                        &:hover, &:focus {
+                            background-color: darken($color-accent, 10%);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+.popup {
+    padding: .8em;
+    display: flex;
+    line-height: 1.3;
+    background-color: rgba(255, 255, 255, 0.90);
+    border-radius: 10px;
+    max-width: 200px;
+    position: absolute;
+    z-index: 10;
+    p {
+        font-size: .8em;
+        &.title {
+            display: flex;
+            justify-content: space-between;
+            .close {
+                cursor: pointer;
+                display: none;
+            }
+        }
+        &.link {
+            padding-top: .5em;
+            a {
+                display: block;
+                padding: .8em 1em;
+                text-align: center;
+                border-radius: 10px;
+                background-color: $color-accent;
+                color: #eee !important;
+                transition: .3s;
+                &:hover, &:focus {
+                    background-color: darken($color-accent, 10%);
+                }
+            }
+        }
+        &.location {
+            color: #444;
+        }
+    }
+
+}
+
+
+
+
+footer {
+    width: 100%;
+    height: 80px;
+    position: fixed;
+    bottom: 0;
+    background-color: $color-footer;
+    color: #9da7b3;
+    font-size: .8em;
+    .inner {
+        height: 100%;
+        padding: 0 2em;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;        
+        a {
+            padding: 0 2em;
+            cursor: pointer;
+            transition: .3s;
+            &:after {
+                content:'';
+                width: 0px;
+                height: 2px;
+                display: block;
+                transition: .4s;
+                background-color: $color-accent;
+            }
+            &:hover, &:focus {
+                color: $color-accent !important;
+                &:after {
+                    width: 100%;
+                }
+            }
+        }
+    }
+}
