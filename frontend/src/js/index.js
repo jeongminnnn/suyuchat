@@ -147,7 +147,7 @@ async function initMap() {
           const origin = `${userPos.getLng()},${userPos.getLat()}`;
           const dest = `${markers[i].getPosition().getLng()},${markers[i].getPosition().getLat()}`;
           fetch(`https://apis-navi.kakaomobility.com/v1/directions?origin=${origin}&destination=${dest}&profile=${profile}`, {
-            headers: { 'Authorization': 'KakaoAK YOUR_REST_API_KEY' }
+            headers: { 'Authorization': 'KakaoAK d440e5a423bdc4aac2b2321f13fab86e' }
           })
             .then(res => res.json())
             .then(data => {

@@ -245,7 +245,7 @@ footer {
                 background-color: #fff;
             }
             #moveToMyLocation {
-                bottom: 43vh;
+                bottom: calc(40vh + 1em);
             }
         }
     }
