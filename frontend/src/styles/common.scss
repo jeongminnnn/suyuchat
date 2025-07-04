@@ -9,6 +9,12 @@ $color-accent:          #EE964B; // 주목해야 할 버튼·알림
 $color-footer:          rgba(13, 59, 102, 0.85);
 $color-myLocation:      #4285F4;
 
+body {
+    .isNone {
+        display: none !important;
+    }
+}
+
 
 @mixin hide-scrollbar {
     &::-webkit-scrollbar {
