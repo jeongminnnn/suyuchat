@@ -135,27 +135,48 @@ async function initMap() {
             <p class="route driving">자동차: 조회 중...</p>
             <p class="link"><a href="#">길찾기</a></p>
           </div>`;
+
         // li 클릭 -> 마커 클릭 효과
         li.addEventListener('click', () => kakao.maps.event.trigger(markers[i], 'click'));
         listEl.appendChild(li);
+        if (i === selectedIdx) li.classList.add('clicked');
+
 
         // REST API 호출로 소요시간 조회
-        ['FOOT', 'PUBLIC_TRANSPORT', 'CAR'].forEach((profile, idx2) => {
-          const modes = ['walking','transit','driving'];
-          const key = modes[idx2];
-          const label = key === 'walking' ? '도보' : key === 'transit' ? '대중교통' : '자동차';
-          const origin = `${userPos.getLng()},${userPos.getLat()}`;
-          const dest = `${markers[i].getPosition().getLng()},${markers[i].getPosition().getLat()}`;
-          fetch(`https://apis-navi.kakaomobility.com/v1/directions?origin=${origin}&destination=${dest}&profile=${profile}`, {
-            headers: { 'Authorization': 'KakaoAK d440e5a423bdc4aac2b2321f13fab86e' }
-          })
-            .then(res => res.json())
-            .then(data => {
-              const min = Math.ceil(data.routes[0].duration / 60);
-              li.querySelector(`.route.${key}`).innerText = `${label}: ${min}분`;
-            })
-            .catch(() => li.querySelector(`.route.${key}`).innerText = `${label} 정보 없음`);
-        });
+        // ['FOOT', 'PUBLIC_TRANSPORT', 'CAR'].forEach((profile, idx2) => {
+        //   const modes = ['walking','transit','driving'];
+        //   const key = modes[idx2];
+        //   const label = key === 'walking' ? '도보' : key === 'transit' ? '대중교통' : '자동차';
+        //   const origin = `${userPos.getLng()},${userPos.getLat()}`;
+        //   const dest = `${markers[i].getPosition().getLng()},${markers[i].getPosition().getLat()}`;
+        //   fetch(`https://apis-navi.kakaomobility.com/v1/directions?origin=${origin}&destination=${dest}&profile=${profile}`, {
+        //     headers: { 'Authorization': 'KakaoAK d440e5a423bdc4aac2b2321f13fab86e' }
+        //   })
+        //     .then(res => res.json())
+        //     .then(data => {
+        //       const min = Math.ceil(data.routes[0].duration / 60);
+        //       li.querySelector(`.route.${key}`).innerText = `${label}: ${min}분`;
+        //     })
+        //     .catch(() => li.querySelector(`.route.${key}`).innerText = `${label} 정보 없음`);
+        // });
+
+              // 네이버 웹 길찾기 링크 설정
+      const linkEl = li.querySelector('.link a');
+      const originLng = userPos.getLng();
+      const originLat = userPos.getLat();
+      const destLng   = markers[i].getPosition().getLng();
+      const destLat   = markers[i].getPosition().getLat();
+      const originName = encodeURIComponent('내 위치');
+      const destName   = encodeURIComponent(loc.name);
+      linkEl.href = `http://m.map.naver.com/route.nhn?menu=route` +
+                    `&sname=${originName}` +
+                    `&sx=${originLng}` +
+                    `&sy=${originLat}` +
+                    `&ename=${destName}` +
+                    `&ex=${destLng}` +
+                    `&ey=${destLat}` +
+                    `&pathType=0&showMap=true`;
+      linkEl.target = '_blank';
       }
     });
     mainEl.classList.toggle('showList', listEl.children.length > 0);
