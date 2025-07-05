@@ -75,14 +75,24 @@ async function initMap() {
     const url = loc.roomType === '가족수유실' ? '/img/marker_blue.png' : '/img/marker_pink.png';
     return new kakao.maps.MarkerImage(url, size, { offset: anchor });
   });
+
   const markers = locations.map((loc, idx) => {
     const marker = new kakao.maps.Marker({ position: new kakao.maps.LatLng(loc.lat, loc.lng), image: defaultIcons[idx] });
     kakao.maps.event.addListener(marker, 'click', () => handleMarkerClick(idx, locations, markers, userPos));
     return marker;
   });
-  new kakao.maps.MarkerClusterer({ map, averageCenter: true, minLevel: 7 }).addMarkers(markers);
-  
-  // 리스트 최초 렌더링
+
+  // 뷰포트 내 마커만 표시
+  const clusterer = new kakao.maps.MarkerClusterer({ map, averageCenter: true, minLevel: 7 })
+  function updateMarkersViewport() {
+    const bounds = map.getBounds();
+    const visible = markers.filter(m => bounds.contain(m.getPosition()));
+    clusterer.clear();
+    clusterer.addMarkers(visible);
+  }
+
+  // 초기 렌더링
+  updateMarkersViewport()
   updateList(locations, markers, userPos);
 
   // 지도 이동시 '이 주변 다시 탐색' 버튼 노출 (리스트 자동 업데이트 중단)
@@ -97,6 +107,7 @@ async function initMap() {
   });
   searchHere?.classList.add('isNone');
   searchHere?.addEventListener('click', () => {
+    updateMarkersViewport();
     updateList(locations, markers, userPos);
     searchHere.classList.add('isNone');
   });
@@ -125,7 +136,6 @@ function handleMarkerClick(idx, locations, markers, userPos) {
   
   // 선택 인덱스 업데이트
   selectedIdx = idx;
-  updateList(locations, markers, userPos);
 }
 
 
@@ -165,7 +175,12 @@ function updateList(locations, markers, userPos) {
         <p class="distance">거리: ${distanceText}</p>
         <p class="link"><a href="#">길찾기</a></p>
       </div>`;
-    li.addEventListener('click', () => kakao.maps.event.trigger(markers[idx], 'click'));
+    li.addEventListener('click', () => {
+      kakao.maps.event.trigger(markers[idx], 'click')
+      document.querySelectorAll('#markers ul li').forEach(el => el.classList.remove('clicked'));
+      li.classList.add('clicked');
+
+    });
     
     // 네이버 길찾기 링크
     const [sx, sy, ex, ey] = [
