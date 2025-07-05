@@ -1,4 +1,5 @@
 let map, mapContainer, selectedIdx = null;
+let initialLevel = 2;
 let defaultIcons, size, anchor
 
 // 반응형 클래스 적용 함수
@@ -37,7 +38,7 @@ async function initMap() {
   
   // 1. 지도 생성
   mapContainer = document.getElementById('map');
-  map = new kakao.maps.Map(mapContainer, { center: new kakao.maps.LatLng(37.5665, 126.9780), level: 2 });
+  map = new kakao.maps.Map(mapContainer, { center: new kakao.maps.LatLng(37.5665, 126.9780), level: initialLevel });
 
   // 2. Geolocation
   let userPos;
@@ -57,17 +58,18 @@ async function initMap() {
       const { coords: { latitude, longitude } } =
         await getCurrentPosition({ enableHighAccuracy: true, timeout: 5000 });
       userPos = new kakao.maps.LatLng(latitude, longitude);
+      map.setLevel(initialLevel);
       map.panTo(userPos);
       new kakao.maps.CustomOverlay({ map, position: userPos, content: '<div class="myLocation"></div>', yAnchor: 1 });
-      updateList(locations, markers, userPos);
+      document.getElementById('searchHere')?.classList.remove('isNone');
     } catch (err) {
       alert('위치 정보를 가져올 수 없습니다:\n' + err.message);
     }
   });
 
   // 마커 및 클러스터러 세팅
-size = new kakao.maps.Size(24, 35);
-anchor = new kakao.maps.Point(12, 35);
+  size = new kakao.maps.Size(24, 35);
+  anchor = new kakao.maps.Point(12, 35);
   const locations = await fetch('/data/markers.json').then(res => res.ok ? res.json() : Promise.reject(res.status));
   defaultIcons = locations.map(loc => {
     const url = loc.roomType === '가족수유실' ? '/img/marker_blue.png' : '/img/marker_pink.png';
@@ -79,10 +81,25 @@ anchor = new kakao.maps.Point(12, 35);
     return marker;
   });
   new kakao.maps.MarkerClusterer({ map, averageCenter: true, minLevel: 7 }).addMarkers(markers);
-  kakao.maps.event.addListener(map, 'idle', () => updateList(locations, markers, userPos));
-
-  // 최초 리스트 렌더링
+  
+  // 리스트 최초 렌더링
   updateList(locations, markers, userPos);
+
+  // 지도 이동시 '이 주변 다시 탐색' 버튼 노출 (리스트 자동 업데이트 중단)
+  const searchHere = document.getElementById('searchHere');
+  kakao.maps.event.addListener(map, 'idle', () => {
+    if (searchHere) {
+      searchHere.classList.remove('isNone');
+      if (!searchHere.classList.contains('isNone')) {
+        document.querySelector('#markers .noResult')?.classList.add('isNone');
+      }
+    }
+  });
+  searchHere?.classList.add('isNone');
+  searchHere?.addEventListener('click', () => {
+    updateList(locations, markers, userPos);
+    searchHere.classList.add('isNone');
+  });
 }
 
 
@@ -93,10 +110,12 @@ function handleMarkerClick(idx, locations, markers, userPos) {
   markers.forEach((m, i) => m.setImage(defaultIcons[i]))
   
   // 클릭한 마커 확대
+  markers.forEach((m,i) => m.setImage(defaultIcons[i]));
   const scale = 1.5;
-  const [width, height] = [size.width * scale, size.height * scale];
-  markers[idx].setImage(new kakao.maps.MarkerImage(markers[idx].getImage()._url,
-    new kakao.maps.Size(width, height), { offset: new kakao.maps.Point(anchor.x * scale, anchor.y * scale) }));
+  const scaledSize = new kakao.maps.Size(Math.round(size.width*scale), Math.round(size.height*scale));
+  const scaledAnchor = new kakao.maps.Point(Math.round(anchor.x*scale), Math.round(anchor.y*scale));
+  const url = locations[idx].roomType === '가족수유실' ? '/img/marker_blue.png' : '/img/marker_pink.png';
+  markers[idx].setImage(new kakao.maps.MarkerImage(url, scaledSize, { offset: scaledAnchor }));
   
     // 중앙 패닝
   const proj = map.getProjection();

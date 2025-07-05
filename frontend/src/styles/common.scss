@@ -24,7 +24,6 @@ body {
     scrollbar-width: none; // 파이어폭스
 }
 
-
 // 미디어쿼리
 @mixin mobile{
     @media (max-width: 767px){ 
