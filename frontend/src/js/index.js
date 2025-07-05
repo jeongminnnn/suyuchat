@@ -1,16 +1,61 @@
 let map, mapContainer, selectedIdx = null;
 let initialLevel = 2;
 let defaultIcons, size, anchor
+let swiper
 
 // 반응형 클래스 적용 함수
 function applyResponsiveClasses() {
   const isMobile = (window.innerWidth || document.documentElement.clientWidth) <= 767;
   document.body.classList.toggle('mobile', isMobile);
   document.querySelector('main')?.classList.toggle('mobile', isMobile);
+
+  initOrDestroySwiper()
 }
 window.addEventListener('resize', applyResponsiveClasses);
 applyResponsiveClasses();
 
+
+// 모바일 전용 Swiper 초기화/파괴
+function initOrDestroySwiper() {
+  const isMobile = document.body.classList.contains('mobile');
+  const container = document.getElementById('markers');
+  const list = container.querySelector('ul');
+
+  if (isMobile) {
+    container.classList.add('swiper-container');
+    list.classList.add('swiper-wrapper');
+    // li 하나하나를 slide로
+    document.querySelectorAll('#markers ul li').forEach(li => {
+      li.classList.add('swiper-slide');
+    });
+
+    if (!swiper) {
+      swiper = new Swiper(container, {
+        slidesPerView: 1,
+        spaceBetween: 8,
+        observer: true,
+        observeParents: true,
+        scrollbar: {
+          el: ".swiper-scrollbar",
+          hide: true,
+        },
+      });
+    } else {
+      swiper.update();
+    }
+  } else {
+    // 완전 해제
+    if (swiper) {
+      swiper.destroy(true, true);
+      swiper = null;
+    }
+    container.classList.remove('swiper-container');
+    list.classList.remove('swiper-wrapper');
+    document.querySelectorAll('#markers ul li').forEach(li => {
+      li.classList.remove('swiper-slide');
+    });
+  }
+}
 
 // 두 지점 간 거리 계산 (Haversine)
 function getDistance(lat1, lon1, lat2, lon2) {
@@ -94,6 +139,7 @@ async function initMap() {
   // 초기 렌더링
   updateMarkersViewport()
   updateList(locations, markers, userPos);
+  initOrDestroySwiper()
 
   // 지도 이동시 '이 주변 다시 탐색' 버튼 노출 (리스트 자동 업데이트 중단)
   const searchHere = document.getElementById('searchHere');
@@ -199,6 +245,9 @@ function updateList(locations, markers, userPos) {
   mainEl.classList.toggle('showList', hasItems);
   noResultEl?.classList.toggle('isNone', hasItems);
   listEl.classList.toggle('isNone', !hasItems);
+
+
+  initOrDestroySwiper()
 }
 
 window.addEventListener('load', () => kakao.maps.load(initMap));

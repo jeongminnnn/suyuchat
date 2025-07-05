@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=7197809b9097c27dca11361c2edf218f&libraries=services,clusterer"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
     <link rel="stylesheet" href="/css/index.css">
     <title>수유찾기</title>
   </head>
@@ -14,6 +17,7 @@
       <p id="moveToMyLocation"><img src="/img/icon_gps.png" alt="move_to_my_location"><span>현재위치</span></p>
       <div id="markers">
         <ul></ul>
+        <div class="swiper-scrollbar"></div>
         <div class="noResult">
           <img src="/img/alert.png" alt="alert">
           <b>검색 결과가 없습니다.</b>주변 수유실 정보를 알고 계시다면 알려주세요!
