@@ -1,35 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=7197809b9097c27dca11361c2edf218f&libraries=services,clusterer"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
-    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/index.css" />
     <title>수유찾기</title>
   </head>
   <body>
     <main>
       <div id="map"></div>
-      <p id="moveToMyLocation"><img src="/img/icon_gps.png" alt="move_to_my_location"><span>현재위치</span></p>
       <div id="markers">
+        <div class="resize-handle"></div>
         <ul></ul>
-        <div class="swiper-scrollbar"></div>
-        <div class="noResult">
-          <img src="/img/alert.png" alt="alert">
-          <b>검색 결과가 없습니다.</b>주변 수유실 정보를 알고 계시다면 알려주세요!
-        </div>
       </div>
-      <p id="searchHere" class="isNone"><img src="/img/icon_restart.png" alt="research">이 주변 다시 검색</p>
+      <div class="btnWrap">
+        <div id="noResult">
+          <img src="/img/alert.png" alt="alert" />
+          <b>검색 결과가 없습니다.</b>주변 수유실 정보를 알고 계시다면
+          알려주세요!
+        </div>
+        <p id="markersList">List</p>
+        <p id="searchHere" class="isNone">
+          <img src="/img/icon_restart.png" alt="research" />이 주변 다시 검색
+        </p>
+        <p id="moveToMyLocation">
+          <img src="/img/icon_gps.png" alt="move_to_my_location" /><span
+            >현재위치</span
+          >
+        </p>
+      </div>
     </main>
     <footer>
-      <div class="inner">
-        Copyright © 2025 Qlick
-      </div>
+      <div class="inner">Copyright © 2025 Qlick</div>
     </footer>
-
-</body>
+  </body>
 </html>

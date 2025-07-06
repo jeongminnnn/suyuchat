@@ -1,34 +1,48 @@
 @import "./reset.css";
 
 // VAR
-$color-primary:         #0D3B66; // 메인 컬러 
-$color-sub:             #F4D35E; // 서브 포인트 컬러
-$color-background:      #FFFFFF; // 배경, 카드
-$color-sub-background:  #F0F4F8; // 보조 배경
-$color-accent:          #EE964B; // 주목해야 할 버튼·알림
-$color-footer:          rgba(13, 59, 102, 0.85);
-$color-myLocation:      #4285F4;
+$color-primary: #0d3b66; // 메인 컬러
+$color-sub: #f4d35e; // 서브 포인트 컬러
+$color-background: #ffffff; // 배경, 카드
+$color-sub-background: #f0f4f8; // 보조 배경
+$color-accent: #ee964b; // 주목해야 할 버튼·알림
+$color-footer: rgba(13, 59, 102, 0.85);
+$color-myLocation: #4285f4;
 
 body {
-    .isNone {
-        display: none !important;
-    }
+  .isNone {
+    display: none !important;
+  }
 }
 
+@mixin fixedBtn {
+  width: fit-content;
+  cursor: pointer;
+  background-color: $color-primary;
+  color: #ddd;
+  border-radius: 20px;
+  font-size: 0.8em;
+  transition: all 0.2s ease;
+  &:hover {
+    background-color: #3568a5; /* 밝은 톤으로 변경 */
+    transform: translateY(-2px); /* 살짝 떠오르기 */
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+  }
+}
 
 @mixin hide-scrollbar {
-    &::-webkit-scrollbar {
-        display: none; // 크롬, 사파리, 오페라 등 WebKit 엔진
-    }
-    -ms-overflow-style: none; // IE 10+
-    scrollbar-width: none; // 파이어폭스
+  &::-webkit-scrollbar {
+    display: none; // 크롬, 사파리, 오페라 등 WebKit 엔진
+  }
+  -ms-overflow-style: none; // IE 10+
+  scrollbar-width: none; // 파이어폭스
 }
 
 // 미디어쿼리
-@mixin mobile{
-    @media (max-width: 767px){ 
-        @content;
-    }
+@mixin mobile {
+  @media (max-width: 767px) {
+    @content;
+  }
 }
 
 // @mixin tablet{
@@ -37,12 +51,11 @@ body {
 //     }
 // }
 
-@mixin desktop{
-    @media (min-width: 768px){
-        @content;
-    }
+@mixin desktop {
+  @media (min-width: 768px) {
+    @content;
+  }
 }
-
 
 // .popup {
 //     padding: .8em;
