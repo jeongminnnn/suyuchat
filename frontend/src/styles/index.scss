@@ -3,18 +3,18 @@
 $height-footer: 60px;
 
 body {
-  height: 100vh;
+  height: calc(var(--vh, 1vh) * 100);
   overflow: hidden;
 }
 
 main {
   position: relative;
-  height: calc(100vh - $height-footer);
+  height: calc((var(--vh, 1vh) * 100) - #{$height-footer});
   @include hide-scrollbar;
 
   #map {
     width: 100%;
-    height: calc(100vh - $height-footer);
+    height: calc((var(--vh, 1vh) * 100) - #{$height-footer});
     overflow: hidden;
     .myLocation {
       width: 1em;
@@ -256,7 +256,7 @@ footer {
   main {
     &.showList {
       #map {
-        height: calc(100vh - $height-markers - $height-footer);
+        height: calc((var(--vh, 1vh) * 100) - $height-markers - $height-footer);
       }
       #markers {
         top: auto;

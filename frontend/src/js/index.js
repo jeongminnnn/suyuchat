@@ -6,6 +6,18 @@ let defaultIcons, size, anchor;
 let isFirstSearch = true;
 let initialMarkersHeight;
 
+(function () {
+  function setViewportHeight() {
+    // 실제 innerHeight 의 1%를 --vh 에 저장
+    const vh = window.innerHeight * 0.01;
+    document.documentElement.style.setProperty("--vh", `${vh}px`);
+  }
+  // 처음 실행
+  setViewportHeight();
+  // 주소창 토글·회전 등으로 높이 변경될 때 다시 계산
+  window.addEventListener("resize", setViewportHeight);
+})();
+
 // 모바일 판단 헬퍼
 function isMobileVersion() {
   return (window.innerWidth || document.documentElement.clientWidth) <= 767;
