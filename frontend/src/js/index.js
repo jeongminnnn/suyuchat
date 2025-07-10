@@ -29,6 +29,11 @@ function applyResponsiveClasses() {
   document.body.classList.toggle("mobile", mobile);
   document.querySelector("main")?.classList.toggle("mobile", mobile);
 
+  // 모바일일 때 내 위치 오버레이 숨기기
+  document
+    .querySelectorAll(".myLocation")
+    .forEach((el) => el.classList.toggle("isNone", mobile));
+
   // 모바일 초기 렌더링 시 숨김 처리
   if (mobile) {
     document.getElementById("moveToMyLocation")?.classList.add("isNone");
@@ -427,7 +432,13 @@ if (isMobileVersion()) {
       const y = isTouch ? e.touches[0].clientY : e.clientY;
       const delta = startY - y;
       const newH = clamp(startH + delta, 0, 400);
+      const footerH = 60;
+      const btnMy = document.getElementById("moveToMyLocation");
       markersEl.style.height = newH + "px";
+      mapContainer.style.height = `calc(var(--vh, 1vh)*100 - ${newH}px - ${footerH}px)`;
+      if (btnMy) {
+        btnMy.style.bottom = `calc(${newH}px + ${footerH}px + 1em)`;
+      }
       if (parseInt(markersEl.style.height, 10) === 0) {
         document.getElementById("markersList")?.classList.remove("isNone");
       }
