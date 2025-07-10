@@ -29,11 +29,6 @@ function applyResponsiveClasses() {
   document.body.classList.toggle("mobile", mobile);
   document.querySelector("main")?.classList.toggle("mobile", mobile);
 
-  // 모바일일 때 내 위치 오버레이 숨기기
-  document
-    .querySelectorAll(".myLocation")
-    .forEach((el) => el.classList.toggle("isNone", mobile));
-
   // 모바일 초기 렌더링 시 숨김 처리
   if (mobile) {
     document.getElementById("moveToMyLocation")?.classList.add("isNone");
@@ -87,12 +82,14 @@ async function initMap() {
     } = await getCurrentPosition({ enableHighAccuracy: true, timeout: 5000 });
     userPos = new kakao.maps.LatLng(latitude, longitude);
     map.setCenter(userPos);
-    new kakao.maps.CustomOverlay({
-      map,
-      position: userPos,
-      content: '<div class="myLocation"></div>',
-      yAnchor: 1,
-    });
+    if (!isMobileVersion()) {
+      new kakao.maps.CustomOverlay({
+        map,
+        position: userPos,
+        content: '<div class="myLocation"></div>',
+        yAnchor: 1,
+      });
+    }
   } catch (e) {
     console.warn("Geolocation failed:", e.message);
   }
@@ -110,12 +107,14 @@ async function initMap() {
       userPos = new kakao.maps.LatLng(latitude, longitude);
       map.setLevel(initialLevel);
       map.panTo(userPos);
-      new kakao.maps.CustomOverlay({
-        map,
-        position: userPos,
-        content: '<div class="myLocation"></div>',
-        yAnchor: 1,
-      });
+      if (!isMobileVersion()) {
+        new kakao.maps.CustomOverlay({
+          map,
+          position: userPos,
+          content: '<div class="myLocation"></div>',
+          yAnchor: 1,
+        });
+      }
       btnMy.classList.add("isNone");
     } catch (err) {
       alert("위치 정보를 가져올 수 없습니다:\n" + err.message);
@@ -222,6 +221,11 @@ async function initMap() {
         markersEl.style.height = "0px";
         document.querySelector("main").classList.remove("showList");
         document.getElementById("markersList").classList.remove("isNone");
+
+        const btnMy = document.getElementById("moveToMyLocation");
+        if (btnMy) {
+          btnMy.style.bottom = `calc(0px + 60px + 1em)`;
+        }
       } else {
         updateList(locations, markers, userPos);
       }
@@ -235,18 +239,18 @@ async function initMap() {
     // 리스트 항목을 갱신한 뒤 패널 복원
     updateList(locations, markers, userPos);
     markersEl.style.removeProperty("height");
+
+    const btnMy = document.getElementById("moveToMyLocation");
+    const currentMarkersHeight = parseInt(
+      getComputedStyle(markersEl).height,
+      10
+    );
+    if (btnMy) {
+      btnMy.style.bottom = `calc(${currentMarkersHeight}px + 60px + 1em)`;
+    }
+
     document.querySelector("main")?.classList.add("showList");
     document.getElementById("markersList")?.classList.add("isNone");
-
-    // 첫 항목 자동 클릭 처리
-    // const firstLi = document.querySelector("#markers ul li");
-    // if (firstLi) {
-    //   // 리스트 상에서 첫 번째 li 에 clicked 클래스 추가
-    //   firstLi.classList.add("clicked");
-    //   // 실제 마커 클릭 이벤트 호출 (팬 & 레벨 리셋)
-    //   const firstIdx = +firstLi.dataset.idx;
-    //   handleMarkerClick(firstIdx, locations, markers, userPos);
-    // }
   });
 
   // 11. 모바일 전용: 리스트 스크롤 시 최상단 아이템 클릭 효과 + 지도 이동
@@ -434,12 +438,20 @@ if (isMobileVersion()) {
       const newH = clamp(startH + delta, 0, 400);
       const footerH = 60;
       const btnMy = document.getElementById("moveToMyLocation");
+
+      // 1) markers 높이
       markersEl.style.height = newH + "px";
+
+      // 2) map 높이 재설정 (100vh - markers - footer)
       mapContainer.style.height = `calc(var(--vh, 1vh)*100 - ${newH}px - ${footerH}px)`;
+
+      // 3) 내위치 버튼 위치 조정 (markers 높이 + footer + 간격)
       if (btnMy) {
         btnMy.style.bottom = `calc(${newH}px + ${footerH}px + 1em)`;
       }
-      if (parseInt(markersEl.style.height, 10) === 0) {
+
+      // 4) 리스트 버튼 노출
+      if (newH === 0) {
         document.getElementById("markersList")?.classList.remove("isNone");
       }
     }

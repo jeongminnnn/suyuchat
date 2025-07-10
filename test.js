@@ -1,31 +1,30 @@
-btnSearch.addEventListener("click", () => {
-  btnSearch.classList.add("isNone");
-  updateMarkersViewport();
-
-  if (isMobileVersion()) {
-    const resultCount = markers.filter((m) =>
-      map.getBounds().contain(m.getPosition())
-    ).length;
-
-    if (resultCount > 0) {
-      // 리스트 열기
-      markersEl.style.removeProperty("height");
-      document.querySelector("main").classList.add("showList");
-      -document.getElementById("markersList").classList.add("isNone");
-      +document.getElementById("markersList").classList.remove("isNone");
-
-      // 첫 항목 자동 클릭
-      const firstLi = document.querySelector("#markers ul li");
-      if (firstLi) {
-        const firstIdx = +firstLi.dataset.idx;
-        firstLi.classList.add("clicked");
-        handleMarkerClick(firstIdx, locations, markers, userPos);
-      }
-    } else {
-      updateList(locations, markers, userPos);
+  btnMy?.addEventListener("click", async () => {
+    try {
+      const {
+        coords: { latitude, longitude },
+      } = await getCurrentPosition({
+        enableHighAccuracy: true,
+        timeout: 5000,
+      });
+      userPos = new kakao.maps.LatLng(latitude, longitude);
+      map.setLevel(initialLevel);
+      map.panTo(userPos);
+-     new kakao.maps.CustomOverlay({
+-       map,
+-       position: userPos,
+-       content: '<div class="myLocation"></div>',
+-       yAnchor: 1,
+-     });
++     if (!isMobileVersion()) {
++       new kakao.maps.CustomOverlay({
++         map,
++         position: userPos,
++         content: '<div class="myLocation"></div>',
++         yAnchor: 1,
++       });
++     }
+      btnMy.classList.add("isNone");
+    } catch (err) {
+      alert("위치 정보를 가져올 수 없습니다:\n" + err.message);
     }
-    return;
-  }
-
-  updateList(locations, markers, userPos);
-});
+  });
