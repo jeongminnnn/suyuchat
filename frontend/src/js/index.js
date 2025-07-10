@@ -5,6 +5,7 @@ let initialLevel = 2;
 let defaultIcons, size, anchor;
 let isFirstSearch = true;
 let initialMarkersHeight;
+let myLocationOverlay = null;
 
 (function () {
   function setViewportHeight() {
@@ -82,14 +83,16 @@ async function initMap() {
     } = await getCurrentPosition({ enableHighAccuracy: true, timeout: 5000 });
     userPos = new kakao.maps.LatLng(latitude, longitude);
     map.setCenter(userPos);
-    if (!isMobileVersion()) {
-      new kakao.maps.CustomOverlay({
-        map,
-        position: userPos,
-        content: '<div class="myLocation"></div>',
-        yAnchor: 1,
-      });
+    if (myLocationOverlay) {
+      myLocationOverlay.setMap(null);
     }
+    // 오버레이 생성
+    myLocationOverlay = new kakao.maps.CustomOverlay({
+      map,
+      position: userPos,
+      content: '<div class="myLocation"></div>',
+      yAnchor: 1,
+    });
   } catch (e) {
     console.warn("Geolocation failed:", e.message);
   }
@@ -107,14 +110,16 @@ async function initMap() {
       userPos = new kakao.maps.LatLng(latitude, longitude);
       map.setLevel(initialLevel);
       map.panTo(userPos);
-      if (!isMobileVersion()) {
-        new kakao.maps.CustomOverlay({
-          map,
-          position: userPos,
-          content: '<div class="myLocation"></div>',
-          yAnchor: 1,
-        });
+      if (myLocationOverlay) {
+        myLocationOverlay.setMap(null);
       }
+      // 오버레이 생성
+      myLocationOverlay = new kakao.maps.CustomOverlay({
+        map,
+        position: userPos,
+        content: '<div class="myLocation"></div>',
+        yAnchor: 1,
+      });
       btnMy.classList.add("isNone");
     } catch (err) {
       alert("위치 정보를 가져올 수 없습니다:\n" + err.message);
