@@ -351,6 +351,11 @@ footer {
         padding: 1.5em;
       }
     }
+    &.showList {
+      #markers {
+        height: 90%;
+      }
+    }
     .btnWrap {
       #markersList {
         display: none;

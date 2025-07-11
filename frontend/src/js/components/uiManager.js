@@ -1,6 +1,10 @@
+// uiManager.js
 import { Utils } from "./utils.js";
 
 export const UI = {
+  // currently selected list index
+  selectedIdx: null,
+
   // 1) 반응형 클래스 토글
   initResponsive() {
     const apply = () => {
@@ -51,6 +55,9 @@ export const UI = {
     const noResultEl = document.querySelector("#noResult");
     listEl.innerHTML = "";
 
+    // grab the currently selected index
+    const selected = this.selectedIdx;
+
     const items = locations
       .map((loc, i) => {
         const pos = markers[i].getPosition();
@@ -71,7 +78,8 @@ export const UI = {
     items.forEach(({ idx, loc, pos, dist }) => {
       const li = document.createElement("li");
       li.dataset.idx = idx;
-      if (idx === selectedIdx) li.classList.add("clicked");
+      if (idx === selected) li.classList.add("clicked");
+
       const distanceText =
         dist == null
           ? "-"
@@ -87,10 +95,17 @@ export const UI = {
           <p class="location">${loc.location}</p>
           <p class="distance">거리: ${distanceText}</p>
           <p class="link"><a href="#">길찾기</a></p>
-        </div>`;
-      li.onclick = () => kakao.maps.event.trigger(markers[idx], "click");
+        </div>`.trim();
 
-      // 네이버 길찾기
+      // when clicking a list item:
+      li.onclick = () => {
+        // highlight this item
+        this.highlightListItem(idx);
+        // trigger the corresponding marker's click event
+        kakao.maps.event.trigger(markers[idx], "click");
+      };
+
+      // 네이버 길찾기 링크
       const [sx, sy, ex, ey] = [
         userPos?.getLng(),
         userPos?.getLat(),
@@ -115,6 +130,9 @@ export const UI = {
 
   // 6) 리스트 항목 강조
   highlightListItem(idx) {
+    // store the new selection
+    this.selectedIdx = idx;
+
     document
       .querySelectorAll("#markers ul li")
       .forEach((li) => li.classList.toggle("clicked", +li.dataset.idx === idx));

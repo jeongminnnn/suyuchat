@@ -6,9 +6,9 @@ module.exports = {
   entry: {
     index: [
       "./frontend/src/js/index.js",
-      "./frontend/src/js/components/mapManager.js",
-      "./frontend/src/js/components/uiManager.js",
-      "./frontend/src/js/components/utils.js",
+      //   "./frontend/src/js/components/mapManager.js",
+      //   "./frontend/src/js/components/uiManager.js",
+      //   "./frontend/src/js/components/utils.js",
     ],
   },
   output: {
