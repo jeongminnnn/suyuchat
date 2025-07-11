@@ -1,6 +1,6 @@
-import { Utils } from "./utils.js";
-import { UI } from "./uiManager.js";
-import { MapManager } from "./mapManager.js";
+import { Utils } from "./components/utils.js";
+import { UI } from "./components/uiManager.js";
+import { MapManager } from "./components/mapManager.js";
 
 // 페이지 로드
 window.addEventListener("load", async () => {
