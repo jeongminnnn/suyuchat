@@ -256,7 +256,7 @@ footer {
   .adWrap {
     .mobAd {
       display: block !important;
-      height: 100px;
+      height: $height-ad;
     }
     .desktopAd {
       display: none !important;
@@ -325,19 +325,19 @@ footer {
 }
 
 @include desktop {
+  $height-ad: 90px;
+
   .adWrap {
     .mobAd {
       display: none !important;
     }
     .desktopAd {
       display: block !important;
-      .ad_top {
-        height: 90px;
-      }
+      height: $height-ad;
     }
   }
   main {
-    height: calc((var(--vh, 1vh) * 100) - #{$height-footer});
+    height: calc((var(--vh, 1vh) * 100) - #{$height-footer} - $height-ad);
     #markers {
       ul {
         padding: 1.5em;
