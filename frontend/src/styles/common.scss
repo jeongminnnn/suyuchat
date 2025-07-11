@@ -1,5 +1,24 @@
 @import "./reset.css";
 
+// FONTS
+@import url(//spoqa.github.io/spoqa-han-sans/css/SpoqaHanSansNeo.css);
+@font-face {
+  font-family: "Nanum Gothic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/font/Nanum_Gothic/NanumGothic-Regular.ttf") format("ttf"),
+    url("/font/Nanum_Gothic/NanumGothic-Bold.ttf") format("ttf");
+}
+@font-face {
+  font-family: "Noto Sans KR";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/font/Noto_Sans_KR/NotoSansKR-Bold.ttf") format("ttf"),
+    url("/font/Noto_Sans_KR/NotoSansKR-Regular.ttf") format("ttf");
+}
+
 // VAR
 $color-primary: #0d3b66; // 메인 컬러
 $color-sub: #f4d35e; // 서브 포인트 컬러
@@ -8,6 +27,10 @@ $color-sub-background: #f0f4f8; // 보조 배경
 $color-accent: #ee964b; // 주목해야 할 버튼·알림
 $color-footer: rgba(13, 59, 102, 0.85);
 $color-myLocation: #4285f4;
+
+$font-title: "Noto Sans KR", sans-serif;
+$font-main: "Nanum Gothic", sans-serif;
+$font-map: "Spoqa Han Sans Neo", sans-serif;
 
 body {
   .isNone {
