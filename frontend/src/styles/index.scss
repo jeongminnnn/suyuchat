@@ -9,12 +9,11 @@ body {
 
 main {
   position: relative;
-  height: calc((var(--vh, 1vh) * 100) - #{$height-footer});
   @include hide-scrollbar;
 
   #map {
     width: 100%;
-    height: calc((var(--vh, 1vh) * 100) - #{$height-footer});
+    height: 100%;
     overflow: hidden;
     .myLocation {
       width: 1em;
@@ -253,10 +252,23 @@ footer {
 
 @include mobile {
   $height-markers: 250px;
+  $height-ad: 100px;
+  .adWrap {
+    .mobAd {
+      display: block !important;
+      height: 100px;
+    }
+    .desktopAd {
+      display: none !important;
+    }
+  }
   main {
+    height: calc((var(--vh, 1vh) * 100) - #{$height-footer} - $height-ad);
     &.showList {
       #map {
-        height: calc((var(--vh, 1vh) * 100) - $height-markers - $height-footer);
+        height: calc(
+          (var(--vh, 1vh) * 100) - $height-markers - $height-footer - $height-ad
+        );
       }
       #markers {
         top: auto;
@@ -269,14 +281,33 @@ footer {
 
         .resize-handle {
           width: 100%;
-          height: 8px;
+          height: 2em;
           cursor: ns-resize;
           touch-action: none; // 터치 시 스크롤 방지
+        }
+        ul {
+          padding: 0 1.5em;
         }
       }
       .btnWrap {
         #moveToMyLocation {
           bottom: calc($height-footer + $height-markers + 1em);
+        }
+      }
+    }
+    #markers {
+      .resize-handle {
+        position: relative;
+        &::after {
+          content: "";
+          position: absolute;
+          left: 0;
+          right: 0;
+          margin: auto;
+          width: 50px;
+          height: 2px;
+          background-color: #ddd;
+          border-radius: 10px;
         }
       }
     }
@@ -294,9 +325,22 @@ footer {
 }
 
 @include desktop {
+  .adWrap {
+    .mobAd {
+      display: none !important;
+    }
+    .desktopAd {
+      display: block !important;
+      .ad_top {
+        height: 90px;
+      }
+    }
+  }
   main {
+    height: calc((var(--vh, 1vh) * 100) - #{$height-footer});
     #markers {
       ul {
+        padding: 1.5em;
       }
     }
     .btnWrap {

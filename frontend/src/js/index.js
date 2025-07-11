@@ -215,6 +215,8 @@ async function initMap() {
     btnSearch.classList.add("isNone");
     updateMarkersViewport();
 
+    updateList(locations, markers, userPos);
+
     if (isMobileVersion()) {
       const resultCount = markers.filter((m) =>
         map.getBounds().contain(m.getPosition())
@@ -224,20 +226,16 @@ async function initMap() {
         noResultEl.classList.add("isNone");
         // 리스트 열기
         markersEl.style.height = "0px";
-        document.querySelector("main").classList.remove("showList");
-        document.getElementById("markersList").classList.remove("isNone");
+        document.querySelector("main")?.classList.remove("showList");
+        document.getElementById("markersList")?.classList.remove("isNone");
 
         const btnMy = document.getElementById("moveToMyLocation");
         if (btnMy) {
           btnMy.style.bottom = `calc(0px + 60px + 1em)`;
         }
-      } else {
-        updateList(locations, markers, userPos);
       }
       return;
     }
-
-    updateList(locations, markers, userPos);
   });
 
   document.getElementById("markersList")?.addEventListener("click", () => {
@@ -286,6 +284,28 @@ async function initMap() {
 
 // 마커 클릭 이벤트
 function handleMarkerClick(idx, locations, markers, userPos) {
+  // 클릭할 때마다 리스트 갱신 ──
+  updateList(locations, markers, userPos);
+
+  // 모바일만 패널 강제 열기 ──
+  if (isMobileVersion()) {
+    const markersEl = document.getElementById("markers");
+    if (parseInt(getComputedStyle(markersEl).height, 10) === 0) {
+      markersEl.style.height = initialMarkersHeight + "px";
+      mapContainer.style.height = `calc(var(--vh,1vh)*100 - ${initialMarkersHeight}px - 60px)`;
+      document.querySelector("main")?.classList.add("showList");
+      document.getElementById("markersList")?.classList.add("isNone");
+      const btnMy = document.getElementById("moveToMyLocation");
+      if (btnMy) {
+        btnMy.style.bottom = `calc(${initialMarkersHeight}px  60px  1em)`;
+      }
+    }
+
+    // 모바일이면서 패널이 닫혀 있으면, List 버튼 클릭 로직 실행 (패널 열기)
+    const listBtn = document.getElementById("markersList");
+    if (listBtn) listBtn.click();
+  }
+
   markers.forEach((m, i) => m.setImage(defaultIcons[i]));
 
   const scale = 1.5;
@@ -302,10 +322,10 @@ function handleMarkerClick(idx, locations, markers, userPos) {
     new kakao.maps.MarkerImage(url, scaledSize, { offset: scaledAnchor })
   );
 
-  // **레벨 초기화**
+  // 레벨 초기화
   map.setLevel(initialLevel);
 
-  // **중앙으로 패닝**
+  // 중앙으로 패닝
   const proj = map.getProjection();
   const mp = proj.containerPointFromCoords(markers[idx].getPosition());
   const rect = mapContainer.getBoundingClientRect();
@@ -318,7 +338,7 @@ function handleMarkerClick(idx, locations, markers, userPos) {
     li.classList.toggle("clicked", +li.dataset.idx === idx);
   });
 
-  // **공통: 클릭된 항목 스크롤**
+  // 공통: 클릭된 항목 스크롤
   const activeEl = document.querySelector("#markers ul li.clicked");
   if (activeEl) {
     activeEl.scrollIntoView({ behavior: "smooth", block: "center" });
