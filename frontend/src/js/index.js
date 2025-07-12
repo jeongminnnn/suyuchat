@@ -1,39 +1,13 @@
-let map,
-  mapContainer,
-  selectedIdx = null;
-let initialLevel = 2;
-let defaultIcons, size, anchor;
-let initialMarkersHeight;
-let myLocationOverlay = null;
-
-// 1) Viewport‐height CSS var (––vh)
-(function setVh() {
-  const update = () => {
-    const vh = window.innerHeight * 0.01;
-    document.documentElement.style.setProperty("--vh", `${vh}px`);
-  };
-  update();
-  window.addEventListener("resize", update);
-})();
-
-// 2) Mobile helper
+// ——————————————————————————————
+// 1) Utility
+// ——————————————————————————————
 const isMobile = () => window.innerWidth <= 767;
-
-// 3) Apply responsive classes
-function applyResponsiveClasses() {
-  const mobile = isMobile();
-  document.body.classList.toggle("mobile", mobile);
-  document.querySelector("main")?.classList.toggle("mobile", mobile);
-  if (mobile) {
-    ["moveToMyLocation", "searchHere", "markersList"].forEach((id) =>
-      document.getElementById(id)?.classList.add("isNone")
-    );
-  }
-}
-window.addEventListener("resize", applyResponsiveClasses);
-applyResponsiveClasses();
-
-// 4) Haversine distance
+const setVh = () => {
+  document.documentElement.style.setProperty(
+    "--vh",
+    `${window.innerHeight * 0.01}px`
+  );
+};
 const getDistance = (lat1, lon1, lat2, lon2) => {
   const toRad = (d) => (d * Math.PI) / 180;
   const R = 6371000;
@@ -44,8 +18,6 @@ const getDistance = (lat1, lon1, lat2, lon2) => {
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
-
-// 5) Geolocation Promise
 const getCurrentPosition = (opts) =>
   new Promise((res, rej) => {
     if (!navigator.geolocation)
@@ -53,20 +25,53 @@ const getCurrentPosition = (opts) =>
     navigator.geolocation.getCurrentPosition(res, rej, opts);
   });
 
-// 6) Main init
+// ——————————————————————————————
+// 2) Responsive classes & vh
+// ——————————————————————————————
+function applyResponsiveClasses() {
+  const mobile = isMobile();
+  document.body.classList.toggle("mobile", mobile);
+  document.querySelector("main")?.classList.toggle("mobile", mobile);
+  if (mobile) {
+    ["moveToMyLocation", "searchHere", "markersList"].forEach((id) =>
+      document.getElementById(id)?.classList.add("isNone")
+    );
+  }
+}
+window.addEventListener("resize", () => {
+  applyResponsiveClasses();
+  setVh();
+});
+applyResponsiveClasses();
+setVh();
+
+// ——————————————————————————————
+// 3) Map Init
+// ——————————————————————————————
+let selectedIdx = null;
+let map, defaultIcons;
+const initialLevel = 2;
+const size = new kakao.maps.Size(24, 35);
+const anchor = new kakao.maps.Point(12, 35);
+
 async function initMap() {
-  mapContainer = document.getElementById("map");
+  const markersEl = document.getElementById("markers");
+  const btnMy = document.getElementById("moveToMyLocation");
+  const mapContainer = document.getElementById("map");
+  const btnSearch = document.getElementById("searchHere");
+  let userPos = null;
+  let myLocationOverlay = null;
+  let initialMarkersHeight = +getComputedStyle(markersEl).height.replace(
+    "px",
+    ""
+  );
+
   map = new kakao.maps.Map(mapContainer, {
     center: new kakao.maps.LatLng(37.5665, 126.978),
     level: initialLevel,
   });
 
-  // cache panel height
-  const markersEl = document.getElementById("markers");
-  initialMarkersHeight = +getComputedStyle(markersEl).height.replace("px", "");
-
   // try to get user location
-  let userPos = null;
   try {
     const {
       coords: { latitude, longitude },
@@ -84,8 +89,7 @@ async function initMap() {
     console.warn("Geolocation failed:", err.message);
   }
 
-  // 6.1) “Move to my location” button
-  const btnMy = document.getElementById("moveToMyLocation");
+  // move-to-my-location
   btnMy?.addEventListener("click", async () => {
     try {
       const {
@@ -107,32 +111,30 @@ async function initMap() {
     }
   });
 
-  // 7) Load marker data & create icons
-  size = new kakao.maps.Size(24, 35);
-  anchor = new kakao.maps.Point(12, 35);
+  // create markers & labels
   const locations = await fetch("/data/markers.json").then((r) =>
     r.ok ? r.json() : Promise.reject(r.status)
   );
-
-  defaultIcons = locations.map((loc) => {
-    const url =
-      loc.roomType === "가족수유실"
-        ? "/img/marker_blue.png"
-        : "/img/marker_pink.png";
-    return new kakao.maps.MarkerImage(url, size, { offset: anchor });
-  });
-
-  // 8) Create markers & label overlays
   const markers = [];
-  const labelOverlays = locations.map((loc, i) => {
+  const labelOverlays = locations.map(({ lat, lng, name }) => {
     const ov = new kakao.maps.CustomOverlay({
-      position: new kakao.maps.LatLng(loc.lat, loc.lng),
-      content: `<div class="marker-label">${loc.name}</div>`,
+      position: new kakao.maps.LatLng(lat, lng),
+      content: `<div class="marker-label">${name}</div>`,
       yAnchor: -0.2,
     });
     ov.setMap(null);
     return ov;
   });
+  defaultIcons = locations.map(
+    ({ roomType }) =>
+      new kakao.maps.MarkerImage(
+        roomType === "가족수유실"
+          ? "/img/marker_blue.png"
+          : "/img/marker_pink.png",
+        size,
+        { offset: anchor }
+      )
+  );
 
   locations.forEach((loc, i) => {
     const pos = new kakao.maps.LatLng(loc.lat, loc.lng);
@@ -146,13 +148,13 @@ async function initMap() {
     markers.push(marker);
   });
 
-  // 9) Clusterer & viewport update
+  // clusterer + viewport update
   const clusterer = new kakao.maps.MarkerClusterer({
     map,
     averageCenter: true,
     minLevel: 7,
   });
-  function updateMarkersViewport() {
+  const updateMarkersViewport = () => {
     const bounds = map.getBounds();
     const vis = markers.filter((m) => bounds.contain(m.getPosition()));
     clusterer.clear();
@@ -161,30 +163,16 @@ async function initMap() {
       const inside = bounds.contain(new kakao.maps.LatLng(loc.lat, loc.lng));
       labelOverlays[i].setMap(inside ? map : null);
     });
-  }
+  };
 
-  // 10) “No result” mailto
-  document.querySelectorAll("#noResult a").forEach((a) => {
-    a.href = "mailto:contact@su-yoo.kr";
-    a.target = "_blank";
-  });
-
-  // 11) Panel toggles
+  // panel toggle
   document.getElementById("markersList")?.addEventListener("click", (e) => {
-    if (e.isTrusted) {
-      updateList(locations, markers, userPos);
-    }
     markersEl.style.removeProperty("height");
     document.querySelector("main")?.classList.add("showList");
     document.getElementById("markersList")?.classList.add("isNone");
   });
 
-  // 12) Initial render
-  updateMarkersViewport();
-  updateList(locations, markers, userPos);
-
-  // 13) Idle → show “search here”
-  const btnSearch = document.getElementById("searchHere");
+  // idle → show searchHere
   kakao.maps.event.addListener(map, "idle", () => {
     btnMy?.classList.remove("isNone");
     btnSearch?.classList.remove("isNone");
@@ -197,10 +185,9 @@ async function initMap() {
     updateList(locations, markers, userPos);
 
     if (isMobile()) {
-      const count = markers.filter((m) =>
-        map.getBounds().contain(m.getPosition())
-      ).length;
-      if (count > 0) {
+      if (
+        markers.filter((m) => map.getBounds().contain(m.getPosition())).length
+      ) {
         document.getElementById("noResult")?.classList.add("isNone");
         markersEl.style.height = "0";
         document.querySelector("main")?.classList.remove("showList");
@@ -210,11 +197,12 @@ async function initMap() {
     }
   });
 
-  // 14) Mobile scroll‐to‐top highlight
+  // mobile scroll‐to‐top highlight
   if (isMobile()) {
     document.querySelector("#markers ul").addEventListener(
       "scroll",
       () => {
+        debugger;
         const parentTop = document
           .querySelector("#markers ul")
           .getBoundingClientRect().top;
@@ -233,61 +221,38 @@ async function initMap() {
       { passive: true }
     );
   }
+
+  // initial render
+  updateMarkersViewport();
+  updateList(locations, markers, userPos);
 }
 
-// 15) Marker click logic
+// ——————————————————————————————
+// Marker click logic
+// ——————————————————————————————
 function handleMarkerClick(idx, locations, markers, userPos) {
-  //   updateList(locations, markers, userPos);
-
-  //   if (isMobile()) {
-  //     const markersEl = document.getElementById("markers");
-  //     if (+getComputedStyle(markersEl).height === 0) {
-  //       markersEl.style.height = `${initialMarkersHeight}px`;
-  //       mapContainer.style.height = `calc(var(--vh,1vh)*100 - ${initialMarkersHeight}px - 60px)`;
-  //       document.querySelector("main")?.classList.add("showList");
-  //       document.getElementById("markersList")?.classList.add("isNone");
-  //       document
-  //         .getElementById("moveToMyLocation")
-  //         ?.style.setProperty(
-  //           "bottom",
-  //           `calc(${initialMarkersHeight}px + 60px + 1em)`
-  //         );
-  //     }
-  //     document.getElementById("markersList")?.click();
-  //   }
-
+  const mapContainer = document.getElementById("map");
+  const markersEl = document.getElementById("markers");
   if (isMobile()) {
-    const markersEl = document.getElementById("markers");
+    if (+getComputedStyle(markersEl).height === 0) {
+      //   markersEl.style.height = `${initialMarkersHeight}px`;
+      //   mapContainer.style.height = `calc(var(--vh,1vh)*100 - ${initialMarkersHeight}px - 60px)`;
+      markersEl.style.removeProperty("height");
+      mapContainer.style.removeProperty("height");
 
-    // Listen for the end of the CSS height transition:
-    markersEl.addEventListener("transitionend", (e) => {
-      // only care about height transitions
-      if (e.propertyName !== "height") return;
-
-      // if panel is fully closed...
-      if (getComputedStyle(markersEl).height === "0px") {
-        // remove any inline height on the map so it returns to its CSS default
-        mapContainer.style.removeProperty("height");
-
-        // also reset the “my location” button if you shifted it earlier:
-        const btnMy = document.getElementById("moveToMyLocation");
-        btnMy?.style.removeProperty("bottom");
-      }
-    });
-
-    // Fallback: if user drags but you don’t have a transition:
-    markersEl.addEventListener(
-      "touchend",
-      () => {
-        if (getComputedStyle(markersEl).height === "0px") {
-          mapContainer.style.removeProperty("height");
-          document
-            .getElementById("moveToMyLocation")
-            ?.style.removeProperty("bottom");
-        }
-      },
-      { passive: true }
-    );
+      document.querySelector("main")?.classList.add("showList");
+      document.getElementById("markersList")?.classList.add("isNone");
+      //   document
+      //     .getElementById("moveToMyLocation")
+      //     ?.style.setProperty(
+      //       "bottom",
+      //       `calc(${initialMarkersHeight}px + 60px + 1em)`
+      //     );
+      document
+        .getElementById("moveToMyLocation")
+        ?.style.removeProperty("height");
+    }
+    document.getElementById("markersList")?.click();
   }
 
   // reset icons, then enlarge clicked
@@ -317,7 +282,9 @@ function handleMarkerClick(idx, locations, markers, userPos) {
   });
 }
 
-// 16) List rendering + sort
+// ——————————————————————————————
+// List rendering + sort
+// ——————————————————————————————
 function updateList(locations, markers, userPos) {
   const listEl = document.querySelector("#markers ul");
   listEl.innerHTML = "";
