@@ -355,4 +355,45 @@ function updateList(locations, markers, userPos) {
   document.querySelector("main")?.classList.toggle("showList", has);
 }
 
+// ——————————————————————————————
+// Markers drag
+// ——————————————————————————————
+if (isMobile()) {
+  (function () {
+    const markersEl = document.getElementById("markers");
+    const mapContainer = document.getElementById("map");
+    let handle = markersEl.querySelector(".resize-handle");
+    let startY, startH;
+    const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+    const isTouch = "ontouchstart" in window;
+    const startEvt = isTouch ? "touchstart" : "mousedown";
+    const moveEvt = isTouch ? "touchmove" : "mousemove";
+    const endEvt = isTouch ? "touchend" : "mouseup";
+
+    handle.addEventListener(startEvt, function (e) {
+      startY = isTouch ? e.touches[0].clientY : e.clientY;
+      startH = markersEl.getBoundingClientRect().height;
+      document.addEventListener(moveEvt, onMove);
+      document.addEventListener(endEvt, onEnd);
+      e.preventDefault();
+    });
+
+    function onMove(e) {
+      const y = isTouch ? e.touches[0].clientY : e.clientY;
+      const delta = startY - y;
+      const newH = clamp(startH + delta, 0, 400);
+      markersEl.style.height = newH + "px";
+      mapContainer.style.height = `calc(var(--vh,1vh)*100 - ${newH}px - 150px)`;
+      if (parseInt(markersEl.style.height, 10) === 0) {
+        document.getElementById("markersList")?.classList.remove("isNone");
+      }
+    }
+
+    function onEnd() {
+      document.removeEventListener(moveEvt, onMove);
+      document.removeEventListener(endEvt, onEnd);
+    }
+  })();
+}
+
 window.addEventListener("load", () => kakao.maps.load(initMap));
