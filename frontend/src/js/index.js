@@ -166,7 +166,7 @@ async function initMap() {
   };
 
   // panel toggle
-  document.getElementById("markersList")?.addEventListener("click", (e) => {
+  document.getElementById("markersList")?.addEventListener("click", () => {
     markersEl.style.removeProperty("height");
     document.querySelector("main")?.classList.add("showList");
     document.getElementById("markersList")?.classList.add("isNone");
