@@ -170,6 +170,7 @@ async function initMap() {
     markersEl.style.removeProperty("height");
     document.querySelector("main")?.classList.add("showList");
     document.getElementById("markersList")?.classList.add("isNone");
+    document.getElementById("moveToMyLocation").style.removeProperty("bottom");
   });
 
   // idle → show searchHere
@@ -379,6 +380,7 @@ if (isMobile()) {
     });
 
     function onMove(e) {
+      const btnMy = document.getElementById("moveToMyLocation");
       const y = isTouch ? e.touches[0].clientY : e.clientY;
       const delta = startY - y;
       const newH = clamp(startH + delta, 0, 400);
@@ -386,6 +388,9 @@ if (isMobile()) {
       mapContainer.style.height = `calc(var(--vh,1vh)*100 - ${newH}px - 150px)`;
       if (parseInt(markersEl.style.height, 10) === 0) {
         document.getElementById("markersList")?.classList.remove("isNone");
+      }
+      if (newH > 0) {
+        btnMy.style.bottom = `calc(${newH}px + 60px + 1em)`;
       }
     }
 
